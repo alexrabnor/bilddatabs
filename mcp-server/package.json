@@ -1,0 +1,12 @@
+{
+  "name": "image-search-mcp",
+  "version": "1.0.0",
+  "description": "MCP server exposing the image database to Claude Code",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": { "image-search-mcp": "src/index.js" },
+  "scripts": { "start": "node src/index.js" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4"
+  }
+}

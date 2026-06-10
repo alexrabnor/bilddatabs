@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bildarkivet — alexcloud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,500&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #14110e;
+    --bg-soft: #1d1812;
+    --card: #221c15;
+    --ink: #f3ece0;
+    --muted: #a89a85;
+    --line: #3a3025;
+    --accent: #e8743b;
+    --accent-soft: #f2a878;
+    --gold: #d9b26a;
+    --ok: #7fae6a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Spline Sans Mono", monospace;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(232,116,59,0.12), transparent),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 3.5rem 2rem 2rem;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+  .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: var(--accent-soft);
+    margin-bottom: 1rem;
+  }
+  h1 {
+    font-family: "Fraunces", serif;
+    font-weight: 900;
+    font-size: clamp(2.8rem, 8vw, 6rem);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+  }
+  h1 em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--gold);
+  }
+  .tagline {
+    margin-top: 1.2rem;
+    max-width: 46ch;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  /* Controls */
+  .controls {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(20,17,14,0.82);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+    padding: 1.1rem 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-wrap {
+    flex: 1 1 320px;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 0.85rem 1.1rem;
+    transition: border-color 0.25s;
+  }
+  .search-wrap:focus-within { border-color: var(--accent); }
+  .search-wrap svg { flex: none; opacity: 0.6; }
+  input[type="text"] {
+    background: none; border: none; color: var(--ink);
+    font-family: inherit; font-size: 0.95rem; width: 100%; outline: none;
+  }
+  input::placeholder { color: var(--muted); }
+
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+  .seg button {
+    background: var(--card); color: var(--muted); border: none;
+    font-family: inherit; font-size: 0.78rem; padding: 0.7rem 1rem;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 0.04em;
+    border-right: 1px solid var(--line);
+  }
+  .seg button:last-child { border-right: none; }
+  .seg button.active { background: var(--accent); color: #14110e; font-weight: 500; }
+  .seg button:hover:not(.active) { color: var(--ink); }
+
+  select {
+    background: var(--card); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 2px; padding: 0.7rem 1rem; font-family: inherit;
+    font-size: 0.8rem; cursor: pointer; outline: none;
+  }
+
+  .go {
+    background: var(--gold); color: #14110e; border: none; border-radius: 2px;
+    padding: 0.78rem 1.6rem; font-family: inherit; font-weight: 500;
+    font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase;
+    cursor: pointer; transition: transform 0.15s, background 0.2s;
+  }
+  .go:hover { background: var(--accent-soft); transform: translateY(-1px); }
+  .go:active { transform: translateY(0); }
+
+  .meta-bar {
+    padding: 1.2rem 2rem 0;
+    color: var(--muted); font-size: 0.78rem; letter-spacing: 0.04em;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+
+  /* Masonry */
+  .grid {
+    padding: 1.5rem 2rem 5rem;
+    columns: 4 280px;
+    column-gap: 1.1rem;
+  }
+  .card {
+    break-inside: avoid;
+    margin-bottom: 1.1rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+    opacity: 0;
+    transform: translateY(14px);
+    animation: rise 0.5s forwards;
+  }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .card img {
+    width: 100%; display: block; background: var(--bg-soft);
+    transition: transform 0.6s cubic-bezier(.2,.8,.2,1);
+  }
+  .card:hover img { transform: scale(1.04); }
+  .card-body { padding: 0.85rem 0.95rem 1rem; }
+  .card-title {
+    font-family: "Fraunces", serif; font-size: 0.98rem; font-weight: 600;
+    line-height: 1.25; margin-bottom: 0.5rem; color: var(--ink);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card-meta { display: flex; align-items: center; gap: 0.5rem; font-size: 0.7rem; color: var(--muted); }
+  .src-tag {
+    text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.62rem;
+    padding: 0.2rem 0.5rem; border: 1px solid var(--line); border-radius: 2px;
+  }
+  .src-unsplash { color: #fff; border-color: #555; }
+  .src-pexels { color: #05a081; border-color: #05a081; }
+  .src-pixabay { color: var(--gold); border-color: var(--gold); }
+  .req { margin-left: auto; color: var(--accent-soft); font-size: 0.62rem; }
+
+  .overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(20,17,14,0.96) 0%, rgba(20,17,14,0.1) 55%, transparent 100%);
+    opacity: 0; transition: opacity 0.3s; display: flex; flex-direction: column;
+    justify-content: flex-end; padding: 1rem; gap: 0.5rem;
+  }
+  .card:hover .overlay { opacity: 1; }
+  .credit { font-size: 0.68rem; color: var(--ink); line-height: 1.4; }
+  .credit b { color: var(--gold); font-weight: 500; }
+  .actions { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
+  .actions button {
+    flex: 1; background: rgba(243,236,224,0.1); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 2px; padding: 0.5rem;
+    font-family: inherit; font-size: 0.68rem; cursor: pointer; transition: all 0.2s;
+    letter-spacing: 0.04em;
+  }
+  .actions button:hover { background: var(--accent); color: #14110e; border-color: var(--accent); }
+  .actions button.copied { background: var(--ok); color: #14110e; border-color: var(--ok); }
+
+  .badge-dl {
+    position: absolute; top: 0.7rem; right: 0.7rem; z-index: 3;
+    background: var(--ok); color: #14110e; font-size: 0.6rem; font-weight: 500;
+    padding: 0.25rem 0.5rem; border-radius: 2px; letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .state {
+    grid-column: 1 / -1; text-align: center; padding: 5rem 2rem;
+    color: var(--muted); font-size: 0.9rem;
+  }
+  .state .big {
+    font-family: "Fraunces", serif; font-style: italic; font-size: 2rem;
+    color: var(--ink); margin-bottom: 0.6rem; display: block;
+  }
+  .spinner {
+    width: 34px; height: 34px; border: 3px solid var(--line);
+    border-top-color: var(--accent); border-radius: 50%;
+    margin: 0 auto 1.2rem; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .chips { display: flex; gap: 0.4rem; flex-wrap: wrap; padding: 0 2rem 0.5rem; }
+  .chip {
+    background: none; border: 1px solid var(--line); color: var(--muted);
+    border-radius: 20px; padding: 0.35rem 0.9rem; font-family: inherit;
+    font-size: 0.72rem; cursor: pointer; transition: all 0.2s;
+  }
+  .chip:hover { border-color: var(--accent-soft); color: var(--ink); }
+
+  footer { border-top: 1px solid var(--line); padding: 2rem; color: var(--muted); font-size: 0.72rem; text-align: center; letter-spacing: 0.04em; }
+  footer a { color: var(--gold); text-decoration: none; }
+
+  @media (max-width: 600px) {
+    header { padding: 2.5rem 1.2rem 1.5rem; }
+    .controls, .grid, .meta-bar, .chips { padding-left: 1.2rem; padding-right: 1.2rem; }
+    .grid { column-gap: 0.7rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">alexcloud · bildarkiv</div>
+  <h1>Bild<em>arkivet</em></h1>
+  <p class="tagline">Fria bilder från Unsplash, Pexels och Pixabay — sök, förhandsgranska, och spara till servern. Attribution följer med varje bild.</p>
+</header>
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input type="text" id="q" placeholder="Sök bilder — t.ex. ishockey, strand, kaffe…" autocomplete="off" />
+  </div>
+  <div class="seg" id="mode">
+    <button data-mode="live" class="active">Live-sök</button>
+    <button data-mode="db">Databasen</button>
+  </div>
+  <select id="source">
+    <option value="">Alla källor</option>
+    <option value="unsplash">Unsplash</option>
+    <option value="pexels">Pexels</option>
+    <option value="pixabay">Pixabay</option>
+  </select>
+  <select id="downloaded">
+    <option value="">Alla</option>
+    <option value="true">Nedladdade</option>
+    <option value="false">Ej nedladdade</option>
+  </select>
+  <button class="go" id="go">Sök</button>
+</div>
+
+<div class="chips" id="chips">
+  <button class="chip">ishockey</button>
+  <button class="chip">Frölunda</button>
+  <button class="chip">golf</button>
+  <button class="chip">craft beer</button>
+  <button class="chip">Göteborg</button>
+  <button class="chip">audiologi</button>
+</div>
+
+<div class="meta-bar">
+  <span id="count">Sök för att börja bläddra</span>
+  <span id="hint"></span>
+</div>
+
+<div class="grid" id="grid">
+  <div class="state"><span class="big">Tomt arkiv</span>Skriv en sökterm ovan eller välj ett förslag.</div>
+</div>
+
+<footer>
+  Bildarkivet · drivs av <a href="https://bilder.alexcloud.se">bilder.alexcloud.se</a> ·
+  respektera varje källas licens — Unsplash kräver attribution.
+</footer>
+
+<script>
+  // Point this at your proxy. Same-origin if the proxy serves this file.
+  const API_BASE = location.origin.includes("localhost")
+    ? "http://localhost:3011"
+    : "https://bilder.alexcloud.se";
+  // If you protect write endpoints with API_TOKEN, set it here (or leave blank).
+  const API_TOKEN = "";
+
+  const $ = (id) => document.getElementById(id);
+  const grid = $("grid");
+  let mode = "live";
+
+  document.querySelectorAll("#mode button").forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll("#mode button").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      mode = b.dataset.mode;
+      $("hint").textContent = mode === "live"
+        ? "Live-resultat sparas inte automatiskt"
+        : "Visar cachade bilder i databasen";
+    };
+  });
+
+  document.querySelectorAll(".chip").forEach((c) => {
+    c.onclick = () => { $("q").value = c.textContent; search(); };
+  });
+  $("go").onclick = search;
+  $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") search(); });
+
+  function esc(s) {
+    return (s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function credit(img) {
+    if (img.attribution_required) {
+      return `Foto: <b>${esc(img.photographer || "okänd")}</b> · ${esc(img.source)} · ${esc(img.license || "")}`;
+    }
+    return `Källa: ${esc(img.source)} · ${esc(img.license || "")} <span style="opacity:.6">(attribution valfri)</span>`;
+  }
+
+  function setLoading() {
+    grid.innerHTML = `<div class="state"><div class="spinner"></div>Söker fria bilder…</div>`;
+  }
+
+  function render(items) {
+    if (!items.length) {
+      grid.innerHTML = `<div class="state"><span class="big">Inga träffar</span>Pröva en annan sökterm eller källa.</div>`;
+      $("count").textContent = "0 bilder";
+      return;
+    }
+    $("count").textContent = `${items.length} bilder`;
+    grid.innerHTML = "";
+    items.forEach((img, i) => {
+      const preview = img.preview_url || (img.directus_file_id
+        ? `${API_BASE.replace(/\/$/, "")}/assets/${img.directus_file_id}?width=500`
+        : "");
+      const ratio = img.width && img.height ? (img.height / img.width) * 100 : 70;
+      const id = img.id != null ? String(img.id) : "";
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.animationDelay = `${Math.min(i * 28, 700)}ms`;
+      card.innerHTML = `
+        ${img.downloaded ? '<span class="badge-dl">På servern</span>' : ""}
+        <div style="position:relative">
+          <img loading="lazy" src="${esc(preview)}" alt="${esc(img.title)}"
+               style="aspect-ratio:auto" onerror="this.style.minHeight='${ratio > 140 ? 140 : ratio}px'"/>
+          <div class="overlay">
+            <div class="credit">${credit(img)}</div>
+            <div class="actions">
+              <button data-act="copy" data-url="${esc(img.download_url || preview)}">Kopiera URL</button>
+              ${mode === "db" && id && !img.downloaded
+                ? `<button data-act="dl" data-id="${id}">Till servern</button>`
+                : `<button data-act="open" data-url="${esc(img.source_url || img.download_url)}">Öppna källa</button>`}
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${esc(img.title || img.description || "Namnlös bild")}</div>
+          <div class="card-meta">
+            <span class="src-tag src-${esc(img.source)}">${esc(img.source)}</span>
+            ${img.width ? `<span>${img.width}×${img.height}</span>` : ""}
+            ${img.attribution_required ? '<span class="req">⚑ kräver kredit</span>' : ""}
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll("button[data-act]").forEach((btn) => {
+      btn.onclick = async () => {
+        const act = btn.dataset.act;
+        if (act === "copy") {
+          await navigator.clipboard.writeText(btn.dataset.url);
+          const t = btn.textContent; btn.textContent = "Kopierad!"; btn.classList.add("copied");
+          setTimeout(() => { btn.textContent = t; btn.classList.remove("copied"); }, 1400);
+        } else if (act === "open") {
+          window.open(btn.dataset.url, "_blank");
+        } else if (act === "dl") {
+          btn.textContent = "Laddar…"; btn.disabled = true;
+          try {
+            const r = await fetch(`${API_BASE}/images/${btn.dataset.id}/download`, {
+              method: "POST",
+              headers: API_TOKEN ? { Authorization: `Bearer ${API_TOKEN}` } : {},
+            });
+            if (!r.ok) throw new Error(await r.text());
+            btn.textContent = "Sparad ✓"; btn.classList.add("copied");
+          } catch (e) {
+            btn.textContent = "Fel"; btn.disabled = false;
+          }
+        }
+      };
+    });
+  }
+
+  async function search() {
+    const q = $("q").value.trim();
+    const source = $("source").value;
+    const downloaded = $("downloaded").value;
+    if (mode === "live" && !q) return;
+    setLoading();
+    try {
+      let items = [];
+      if (mode === "live") {
+        const r = await fetch(`${API_BASE}/search/live?q=${encodeURIComponent(q)}`);
+        const j = await r.json();
+        items = j.results || [];
+        if (source) items = items.filter((x) => x.source === source);
+      } else {
+        const p = new URLSearchParams();
+        if (q) p.set("q", q);
+        if (source) p.set("source", source);
+        if (downloaded) p.set("downloaded", downloaded);
+        p.set("limit", "60");
+        const r = await fetch(`${API_BASE}/images?${p}`);
+        const j = await r.json();
+        items = (j.items || []).map((x) => ({
+          ...x,
+          tags: typeof x.tags === "string" ? x.tags.split(",") : x.tags,
+        }));
+      }
+      render(items);
+    } catch (e) {
+      grid.innerHTML = `<div class="state"><span class="big">Kunde inte ansluta</span>Kontrollera att proxyn på ${esc(API_BASE)} är igång.<br><small style="opacity:.6">${esc(e.message)}</small></div>`;
+    }
+  }
+</script>
+</body>
+</html>

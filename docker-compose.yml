@@ -1,0 +1,16 @@
+services:
+  bilddatabas-proxy:
+    build: ./proxy
+    container_name: bilddatabas-proxy
+    restart: unless-stopped
+    env_file:
+      - .env
+    networks:
+      - caddy_net
+    expose:
+      - "3011"
+    # No host port published — Caddy handles ingress on caddy_net.
+
+networks:
+  caddy_net:
+    external: true

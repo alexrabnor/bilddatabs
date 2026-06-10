@@ -1,0 +1,6 @@
+# Add this block to your existing Caddyfile.
+# Assumes Cloudflare Tunnel routes bilder.alexcloud.se -> Caddy on caddy_net.
+
+bilder.alexcloud.se {
+    reverse_proxy bilddatabas-proxy:3011
+}
